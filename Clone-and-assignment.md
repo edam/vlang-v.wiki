@@ -1,0 +1,157 @@
+# Context
+
+## Duplication
+
+Currently, there are two ways to duplicate data
+
+**Assignment**
+
+```v
+a = b
+```
+* E.g., works well for simple types (i.e., int, float, string)
+
+**Cloning**
+
+```v
+a = b.clone()
+```
+* Works with arrays and maps (required by compiler for maps)
+
+## Type Implementation
+
+Types are implemented differently and so some will require special handling to fully duplicate:
+
+| Type | Implementation | Requires special handling |
+|------|----------------|---------------------------|
+| simple | data | no |
+| struct | data (which may contain references) | if any fields are of type with reference implementation, or struct which has |
+| array | reference | if array of type with reference implementation |
+| sumtype | reference | yes |
+| map | reference | if map of type with reference implementation |
+
+# Problem
+
+## Results of using assignment and clone
+
+The result of using assignment and clone on different types is not consistent and is often not obvious.
+
+| Type | Result of assignment | Result of clone() |
+|------|----------------------|-------------------|
+| simple | ✔️ duplicate | ❌ unavailable |
+| struct | ⚠️ partial copy<sup>1</sup> | ❌ unavailable<sup>2</sup> |
+| array | ✔️ reference to shared array | ⚠️ duplicate (n-dimentional) array only (not values)<sup>3</sup> |
+| sumtype | ✔️ reference to shared value | ❌ unavailable<sup>4</sup> |
+| map | ❌ unavailable / ✔️ reference to shared map<sup>4</sup> | ⚠️ duplicate of map only (not values)<sup>5</sup> |
+
+<sup>1</sup> struct fields which are simple types or sub-structs are duplicated, however fields (including fields in any embedded sub-structs) which are array, map and sumtype values are references to shared values (not duplicated)
+
+<sup>2</sup> there is no built-in way to duplicate a sumtype value
+
+<sup>3</sup> inconsistent result of clone()ing array values:
+* array of simple types: duplicate
+* array of sumtypes or maps: reference to shared value
+* array of structs: partially duplicate (can include references to shared values, see <sup>1</sup>)
+
+<sup>4</sup> compiler requires clone() for maps, but allows assignment as a struct field, in which case it is a reference to a shared map
+
+<sup>5</sup> inconsistent result of clone()ing map values:
+* map of simple types: duplicate 
+* map of structs, sumtypes, maps and arrays: reference to shared value
+
+## Summary
+
+* Assignment is *mostly* consistent. But it needs to be understood that:
+
+  * assignment creates duplicates of data and duplicates of references to a shared object
+
+  * arrays, maps and sumtypes are references
+
+  * structs may contain references -- including in embedded structs -- to arrays, maps and sumtypes
+
+* Clone()ing is inconsistent and often unavailable.
+
+## Issues
+
+(A) Requiring use of clone() for maps is inconsistent. We allow it for arrays, sumtypes and structs (which may contain references).
+
+(B) There is no reliable way to fully duplicate some types (arrays, maps, struct).
+
+(C) There is no built-in way (i.e., without custom code) to duplicate sumtypes at all.
+
+(D) There is no consistent way across types to duplicate values (e.g., assignment for structs, clone() for maps)
+
+## Versions
+
+Correct as of `V 0.4.8 eb74422`.
+
+# Proposals
+
+## Proposal 1: Make clone() perform deep copy everywhere
+
+Extend clone() function, making it available for all types (including built-in types), to always returns a deep copy, recursively calling clone() on contained values (as necessary) to ensure complete duplication.
+
+* Compiler can optimise-away for simple types
+* Compiler generates default clone() for structs to recurse on reference-type fields
+  * User-defined clone() function overrides default
+* Array and map clone() updated to recurse on reference-type values
+
+**Resolves**: Issues B, C and D
+
+**Compatibility**: Existing code which uses clone() on maps and arrays and which relies on duplication of references (e.g., to change shared values in maps, arrays or struct fields) will break.
+
+**Issues**:
+
+* Leaves no way to create shallow copies of arrays, maps and sumtypes.
+
+### Variation A: Make assignment of reference types perform shallow copies
+
+Compiler converts `a = b` to code which performs shallow copies of reference types (as is the case with clone() currently).
+
+**Issues**:
+
+* Provides no way to duplicate references to shared values.
+
+* Tricky to enforce in (e.g.) struct assignment-copying.
+
+## Proposal 2: Make clone() perform shallow copy and dup() perform deep copy everywhere
+
+Assignment always duplicate the data (and reference to shared value), as is already the case.
+
+Extend clone(), making it available for all types (including built-in types), to always returns a shallow copy.  E.g., cloning an array of maps would duplicate the array but not the maps.
+
+Introduce dup() function, making it available for all types (including built-in types), to always returns a deep copy, recursively calling dup() on contained values (as necessary) to ensure complete duplication.
+
+* Compiler can optimise-away for simple types
+* Compiler generates clone() for structs, which has same effect as assignment
+* Compiler generates default dup() for structs to recurse on reference-type fields
+  * User-defined dup() function overrides default
+* Array and map dup() updated to recurse on reference-type values
+
+**Resolves**: Issues B, C and D
+
+**Compatibility**: Existing code which already defines dup(), possibly with a different signature, will break.
+
+**Issues** None
+
+## Proposal 3: Stop requiring clone() for maps
+
+Assignment results in a reference to a shared map. This is how assignment works for arrays. Duplicating a reference to a shared map may be desirable behaviour.
+
+**Resolves**: Issue A
+
+**Compatibility**: 100%
+
+**Issues:** None
+
+## Proposal 4: Require clone() for arrays, structs and sumtypes
+
+Since they can all duplicate references to shared values.
+
+**Resolves**: Issue A
+
+**Compatibility**: Terrible.
+
+**Issues:**
+
+* Being required to clone() everything may raise user blood pressure.
