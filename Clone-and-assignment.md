@@ -91,10 +91,11 @@ Correct as of `V 0.4.8 eb74422`.
 
 Extend clone() function, making it available for all types (including built-in types), to always returns a deep copy, recursively calling clone() on contained values (as necessary) to ensure complete duplication.
 
-* Compiler can optimise-away for simple types
+* Compiler can optimise-away clone() for simple types
 * Compiler generates default clone() for structs to recurse on reference-type fields
   * User-defined clone() function overrides default
-* Array and map clone() updated to recurse on reference-type values
+* Array and map clone() udpated to recurse on reference-type values
+* Compiler generates sumtype dup(), which recurses on value
 
 **Resolves**: Issues B, C and D
 
@@ -102,7 +103,7 @@ Extend clone() function, making it available for all types (including built-in t
 
 **Issues**:
 
-* Leaves no way to create shallow copies of arrays, maps and sumtypes.
+* No way to create shallow copies of arrays, maps and sumtypes.
 
 ### Variation A: Make assignment of reference types perform shallow copies
 
@@ -116,21 +117,23 @@ Compiler converts `a = b` to code which performs shallow copies of reference typ
 
 ## Proposal 2: Make clone() perform shallow copy and dup() perform deep copy everywhere
 
-Assignment always duplicate the data (and reference to shared value), as is already the case.
+Provides a way to a) duplicate references, b) shallow copy, and c) deep copy.
+
+Assignment unchanged: it duplicates data and references to shared values.
 
 Extend clone(), making it available for all types (including built-in types), to always returns a shallow copy.  E.g., cloning an array of maps would duplicate the array but not the maps.
 
-Introduce dup() function, making it available for all types (including built-in types), to always returns a deep copy, recursively calling dup() on contained values (as necessary) to ensure complete duplication.
+Introduce dup(), making it available for all types (including built-in types), to always returns a deep copy, recursively calling dup() on contained values (as necessary) to ensure complete duplication.
 
-* Compiler can optimise-away for simple types
-* Compiler generates clone() for structs, which has same effect as assignment
+* Compiler can optimise-away clone() and dup() for simple types
+* Compiler generates clone() for structs and sumtypes, which is identical to assignment
 * Compiler generates default dup() for structs to recurse on reference-type fields
   * User-defined dup() function overrides default
-* Array and map dup() updated to recurse on reference-type values
+* Compiler generates dup() for array, map and sumtypes, which recurses on reference-type values
 
 **Resolves**: Issues B, C and D
 
-**Compatibility**: Existing code which already defines dup(), possibly with a different signature, will break.
+**Compatibility**: Existing code which already defines dup(), possibly with different signature, will break.
 
 **Issues** None
 
@@ -146,11 +149,11 @@ Assignment results in a reference to a shared map. This is how assignment works 
 
 ## Proposal 4: Require clone() for arrays, structs and sumtypes
 
-Since they can all duplicate references to shared values.
+For consistency, since they can all duplicate references to shared values.
 
 **Resolves**: Issue A
 
-**Compatibility**: Terrible.
+**Compatibility**: Very bad!
 
 **Issues:**
 
