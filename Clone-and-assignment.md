@@ -39,21 +39,21 @@ The result of using assignment and clone on different types is not consistent an
 | Type | Result of assignment | Result of clone() |
 |------|----------------------|-------------------|
 | simple | ✔️ duplicate | ❌ unavailable |
-| struct | ⚠️ partial copy<sup>1</sup> | ❌ unavailable<sup>2</sup> |
-| array | ✔️ reference to shared array | ⚠️ duplicate (n-dimentional) array only (not values)<sup>3</sup> |
-| sumtype | ✔️ reference to shared value | ❌ unavailable<sup>4</sup> |
+| struct | ⚠️ partial copy<sup>1</sup> | ❌ unavailable |
+| array | ✔️ reference to shared array | ⚠️ duplicate (n-dimentional) array only (not values)<sup>2</sup> |
+| sumtype | ✔️ reference to shared value | ❌ unavailable<sup>3</sup> |
 | map | ❌ unavailable / ✔️ reference to shared map<sup>4</sup> | ⚠️ duplicate of map only (not values)<sup>5</sup> |
 
 <sup>1</sup> struct fields which are simple types or sub-structs are duplicated, however fields (including fields in any embedded sub-structs) which are array, map and sumtype values are references to shared values (not duplicated)
 
-<sup>2</sup> compiler requires clone() for maps, but allows assignment as a struct field, in which case it is a reference to a shared map
-
-<sup>3</sup> inconsistent result of clone()ing array values:
+<sup>2</sup> inconsistent result of clone()ing array values:
 * array of simple types: duplicate
 * array of sumtypes or maps: reference to shared value
 * array of structs: partially duplicate (can include references to shared values, see <sup>1</sup>)
 
-<sup>4</sup> there is no built-in way to duplicate a sumtype value
+<sup>3</sup> there is no built-in way to duplicate a sumtype value
+
+<sup>4</sup> compiler requires clone() for maps, but allows assignment as a struct field, in which case it is a reference to a shared map
 
 <sup>5</sup> inconsistent result of clone()ing map values:
 * map of simple types: duplicate 
