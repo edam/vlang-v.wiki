@@ -73,7 +73,7 @@ The result of using assignment and clone on different types is not consistent an
 
 ## Issues
 
-(A) Requiring use of clone() for maps is inconsistent. We allow it for arrays, sumtypes and structs (which may contain references).
+(A) Requiring use of clone() for maps is inconsistent (not required for arrays, required for maps).
 
 (B) There is no consistent way to shallow copy types (missing for struct, sumtype)
 
