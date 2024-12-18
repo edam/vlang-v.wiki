@@ -38,11 +38,11 @@ The result of using assignment and clone on different types is not consistent an
 
 | Type | Result of assignment | Result of clone() |
 |------|----------------------|-------------------|
-| simple | ✔️ duplicate | ❌ unavailable |
+| simple | ✔️ copy | ❌ unavailable |
 | struct | ⚠️ partial copy<sup>1</sup> | ❌ unavailable |
-| array | ✔️ reference to shared array | ⚠️ duplicate (n-dimentional) array only (not values)<sup>2</sup> |
-| sumtype | ✔️ reference to shared value | ❌ unavailable<sup>3</sup> |
-| map | ❌ unavailable / ✔️ reference to shared map<sup>4</sup> | ⚠️ duplicate of map only (not values)<sup>5</sup> |
+| array | ✔️ copy of reference to shared array | ⚠️ shallow copy (of n-dimentional array only, not values)<sup>2</sup> |
+| sumtype | ✔️ copy of reference to shared value | ❌ unavailable<sup>3</sup> |
+| map | ❌ unavailable / ✔️ copy of reference to shared map<sup>4</sup> | ⚠️ shallow copy (of map only, not values)<sup>5</sup> |
 
 <sup>1</sup> struct fields which are simple types or sub-structs are duplicated, however fields (including fields in any embedded sub-structs) which are array, map and sumtype values are references to shared values (not duplicated)
 
