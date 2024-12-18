@@ -75,11 +75,13 @@ The result of using assignment and clone on different types is not consistent an
 
 (A) Requiring use of clone() for maps is inconsistent. We allow it for arrays, sumtypes and structs (which may contain references).
 
-(B) There is no reliable way to fully duplicate some types (arrays, maps, struct).
+(B) There is no consistent way to shallow copy types (missing for struct, sumtype)
 
-(C) There is no built-in way (i.e., without custom code) to duplicate sumtypes at all.
+(C) There is no way to deep copy types (arrays, maps, struct, sumtype).
 
-(D) There is no consistent way across types to duplicate values (e.g., assignment for structs, clone() for maps)
+(D) There is no built-in way (i.e., without custom code) to duplicate sumtypes.
+
+(E) Duplication is inconsistent across types (e.g., assignment for structs, clone() for maps)
 
 ## Versions
 
@@ -97,7 +99,7 @@ Extend clone() function, making it available for all types (including built-in t
 * Array and map clone() udpated to recurse on reference-type values
 * Compiler generates sumtype dup(), which recurses on value
 
-**Resolves**: Issues B, C and D
+**Resolves**: Issues B, C, D and E
 
 **Compatibility**: Existing code which uses clone() on maps and arrays and which relies on duplication of references (e.g., to change shared values in maps, arrays or struct fields) will break.
 
@@ -131,7 +133,7 @@ Introduce dup(), making it available for all types (including built-in types), t
   * User-defined dup() function overrides default
 * Compiler generates dup() for array, map and sumtypes, which recurses on reference-type values
 
-**Resolves**: Issues B, C and D
+**Resolves**: Issues B, C, D and E
 
 **Compatibility**: Existing code which already defines dup(), possibly with different signature, will break.
 
