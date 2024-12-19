@@ -53,7 +53,7 @@ The result of using assignment and clone on different types is not consistent an
 
 <sup>3</sup> there is no built-in way to duplicate a sumtype value
 
-<sup>4</sup> compiler requires clone() for maps, but allows assignment as a struct field, in which case it is a reference to a shared map
+<sup>4</sup> compiler requires clone() for maps, but allows assignment as a struct field, in which case it duplicates a reference to a shared map
 
 <sup>5</sup> inconsistent result of clone()ing map values:
 * map of simple types: duplicate 
