@@ -20,15 +20,15 @@ a = b.clone()
 
 ## Type Implementation
 
-Types are implemented differently and so some will require special handling to fully duplicate:
+Types are implemented differently, so some require special handling (i.e., more than simple copy by assignment) to fully duplicate:
 
-| Type | Implementation | Requires special handling |
-|------|----------------|---------------------------|
+| Type | Implementation | Special handling required? |
+|------|----------------|----------------------------|
 | simple | data | no |
-| struct | data (which may contain references) | if any fields are of type with reference implementation, or struct which has |
-| array | reference | if array of type with reference implementation |
+| struct | data (which may contain references) | yes, if structs contain fields of types with reference implementations, or embedded structs which do |
+| array | reference | yes, if array of type with reference implementation |
 | sumtype | reference | yes |
-| map | reference | if map of type with reference implementation |
+| map | reference | yes, if map of type with reference implementation |
 
 # Problem
 
