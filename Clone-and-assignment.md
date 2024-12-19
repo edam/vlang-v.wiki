@@ -20,7 +20,7 @@ a = b.clone()
 
 ## Type Implementation
 
-Due to types implementation, some require special handling (i.e., more than simple copy by assignment) to fully duplicate:
+Types are implemented as either data, or a reference to data. Some require special handling to duplicate (in any meaningful way):
 
 | Type | Implementation | Special handling required? |
 |------|----------------|----------------------------|
@@ -63,11 +63,11 @@ The result of using assignment and clone on different types is not consistent an
 
 * Assignment is *mostly* consistent. But it needs to be understood that:
 
-  * assignment creates duplicates of data and duplicates of references to a shared object
+  * assignment a) duplicates data, and b) duplicates references to a shared data
 
-  * arrays, maps and sumtypes are references
+  * arrays, maps and sumtypes are references and will not be duplicated by assignment
 
-  * structs may contain references -- including in embedded structs -- to arrays, maps and sumtypes
+  * structs may contain references -- including in embedded structs -- to arrays, maps and sumtypes, which will not be duplicated by assignment
 
 * Clone()ing is inconsistent and often unavailable.
 
@@ -75,11 +75,11 @@ The result of using assignment and clone on different types is not consistent an
 
 (A) Requiring use of clone() for maps is inconsistent (not required for arrays, required for maps).
 
-(B) There is no consistent way to shallow copy types (missing for struct, sumtype, assignment for struct)
+(B) There is no provided way to duplicate sumtypes.
 
-(C) There is no way to deep copy types (arrays, maps, struct, sumtype).
+(C) There is no consistent way to shallow copy types (assignment for struct, clone() for array and map)
 
-(D) There is no built-in way (i.e., without custom code) to duplicate sumtypes.
+(D) There is no provided way to deep copy types (arrays, maps, struct, sumtype).
 
 ## Versions
 
@@ -89,17 +89,17 @@ Correct as of `V 0.4.8 eb74422`.
 
 ## Proposal 1: Make clone() perform deep copy everywhere
 
-Extend clone() function, making it available for all types (including built-in types), to always returns a deep copy, recursively calling clone() on contained values (as necessary) to ensure complete duplication.
+Extend clone() function, making it available for all types (including built-in types), to always return a deep copy, recursively calling clone() on contained values (as necessary) to ensure complete duplication.
 
 * Compiler can optimise-away clone() for simple types
 * Compiler generates default clone() for structs to recurse on reference-type fields
   * User-defined clone() function overrides default
-* Array and map clone() udpated to recurse on reference-type values
-* Compiler generates sumtype dup(), which recurses on value
+* Array and map clone() updated to recurse on reference-type values
+* Compiler generates sumtype clone(), which recurses on value
 
 **Resolves**: Issues B, C and D
 
-**Compatibility**: Existing code which uses clone() on maps and arrays and which relies on duplication of references (e.g., to change shared values in maps, arrays or struct fields) will break.
+**Compatibility**: Existing code which uses clone() on maps and arrays and which relies on duplicate references to shared data (e.g., by changing shared values in maps, arrays or struct fields) will break.
 
 **Issues**:
 
@@ -117,13 +117,13 @@ Compiler converts `a = b` to code which performs shallow copies of reference typ
 
 ## Proposal 2: Make clone() perform shallow copy and dup() perform deep copy everywhere
 
-Provides a way to a) duplicate references, b) shallow copy, and c) deep copy.
+Provides complete facilities to a) duplicate references, b) shallow copy, and c) deep copy.
 
 Assignment unchanged: it duplicates data and references to shared values.
 
-Extend clone(), making it available for all types (including built-in types), to always returns a shallow copy.  E.g., cloning an array of maps would duplicate the array but not the maps.
+Extend clone(), making it available for all types (including built-in types), to always return a shallow copy.  E.g., cloning an array of maps would duplicate the array but not the maps.
 
-Introduce dup(), making it available for all types (including built-in types), to always returns a deep copy, recursively calling dup() on contained values (as necessary) to ensure complete duplication.
+Introduce dup(), making it available for all types (including built-in types), to always return a deep copy, recursively calling dup() on contained values (as necessary) to ensure complete duplication.
 
 * Compiler can optimise-away clone() and dup() for simple types
 * Compiler generates clone() for structs and sumtypes, which is identical to assignment
@@ -158,3 +158,27 @@ For consistency, since they can all duplicate references to shared values.
 **Issues:**
 
 * Being required to clone() everything may raise user blood pressure.
+
+# Principals
+
+## Some level of understanding of type implementation required
+
+User is a software engineer. User can be expected to understand that some types are data and some are references to data.
+
+**If true:**
+
+* We should document this and make it as obvious as possible.
+
+* Assignment should do what is does in C: copy data, duplicate references.
+
+* We should provide a consistent way for the user to make shallow and deep copies.
+
+**If false:**
+
+* We should make it as transparent as possible.
+
+* Assignment should "just work" for all types.
+
+  * Could take Java approach, where everything is a reference?
+
+  * Could make any assignment perform deep copy and get rid of clone() altogether?
