@@ -20,7 +20,7 @@ a = b.clone()
 
 ## Type Implementation
 
-Types are implemented differently, so some require special handling (i.e., more than simple copy by assignment) to fully duplicate:
+Due to types implementation, some require special handling (i.e., more than simple copy by assignment) to fully duplicate:
 
 | Type | Implementation | Special handling required? |
 |------|----------------|----------------------------|
