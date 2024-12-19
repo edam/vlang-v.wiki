@@ -44,7 +44,7 @@ The result of using assignment and clone on different types is not consistent an
 | sumtype | ✔️ reference to shared value | ❌ unavailable<sup>3</sup> |
 | map | ❌ unavailable / ✔️ reference to shared map<sup>4</sup> | ⚠️ shallow copy (of map only, not values)<sup>5</sup> |
 
-<sup>1</sup> struct fields which are simple types or sub-structs are duplicated, however fields (including fields in any embedded sub-structs) which are array, map and sumtype values are references to shared values (not duplicated)
+<sup>1</sup> struct fields which are simple types (including fields which are sub-structs) are duplicated, however fields (including fields in any sub-structs) which are array, map and sumtype values are references to shared values (and are not duplicated)
 
 <sup>2</sup> inconsistent result of clone()ing array values:
 * array of simple types: duplicate
