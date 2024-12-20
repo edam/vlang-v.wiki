@@ -48,7 +48,7 @@ The result of using assignment and clone on different types is not consistent an
 
 <sup>2</sup> inconsistent result of clone()ing array values:
 * array of simple types: duplicate
-* array of sumtypes or maps: reference to shared value
+* array of sumtypes or maps: references to shared values
 * array of structs: partially duplicate (can include references to shared values, see <sup>1</sup>)
 
 <sup>3</sup> there is no built-in way to duplicate a sumtype value
